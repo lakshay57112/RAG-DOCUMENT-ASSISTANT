@@ -1,0 +1,22 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# User data: never commit uploaded documents or the vector index
+data/uploads/*
+!data/uploads/.gitkeep
+data/vectorstore/*
+!data/vectorstore/.gitkeep
+data/documents.json
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

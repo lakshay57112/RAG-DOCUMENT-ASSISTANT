@@ -1,0 +1,36 @@
+{# Rendered inside index.html after POST /ask #}
+<section class="panel answer {{ 'answer-missing' if not result.found }}" id="answer" aria-live="polite">
+  <p class="answer-question">{{ result.question }}</p>
+
+  <h2 class="answer-title">Answer</h2>
+  <div class="answer-body">{{ result.text }}</div>
+
+  {% if result.sources %}
+  <div class="sources">
+    <h3>Sources</h3>
+    <ul class="source-list">
+      {% for s in result.sources %}
+      <li class="source" style="--i: {{ loop.index0 }}">
+        <details>
+          <summary>
+            <span class="source-file">📄 {{ s.name }}</span>
+            <span class="source-loc">{{ s.file_type }} • {{ s.location }}</span>
+            <span class="source-score" title="Cosine similarity between your question and this passage">{{ s.score_pct }}% match</span>
+          </summary>
+          <blockquote class="source-excerpt">{{ s.excerpt }}</blockquote>
+        </details>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <p class="answer-stats">
+    {% if result.passages_used %}
+      {{ result.passages_used }} passage{{ 's' if result.passages_used != 1 }} retrieved in {{ result.retrieval_ms }} ms,
+      answer generated in {{ '%.1f' % (result.generation_ms / 1000) }} s
+    {% else %}
+      No passage was close enough to your question, so the model wasn't asked to guess.
+    {% endif %}
+  </p>
+</section>

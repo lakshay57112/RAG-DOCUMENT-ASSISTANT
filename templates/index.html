@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <h1 class="hero-title">Ask questions from your files.</h1>
+    <p class="hero-sub">
+      Upload a PDF, TXT or DOCX. Every answer is pulled from your document
+      and shows the page it came from. If it isn't in the file, you'll be told.
+    </p>
+  </div>
+
+  {# Pure-CSS demo of retrieval: a question is typed, the page is scanned,
+     the matching lines get highlighted and the page citation appears. #}
+  <div class="hero-visual" aria-hidden="true">
+    <div class="demo-query">
+      <span class="demo-query-text">What is logistic regression?</span><span class="demo-caret"></span>
+    </div>
+    <div class="demo-stack">
+      <div class="demo-page demo-page-back"></div>
+      <div class="demo-page">
+        <div class="demo-page-head">
+          <span>Machine_Learning_Notes.pdf</span>
+          <span class="demo-cite">Page 12</span>
+        </div>
+        <span class="demo-line" style="--w: 94%"></span>
+        <span class="demo-line" style="--w: 81%"></span>
+        <span class="demo-line demo-hit" style="--w: 90%; --n: 0"></span>
+        <span class="demo-line demo-hit" style="--w: 97%; --n: 1"></span>
+        <span class="demo-line demo-hit" style="--w: 62%; --n: 2"></span>
+        <span class="demo-line" style="--w: 88%"></span>
+        <span class="demo-line" style="--w: 73%"></span>
+        <span class="demo-line" style="--w: 91%"></span>
+        <span class="demo-line" style="--w: 45%"></span>
+        <span class="demo-scan"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="notices">
+    {% for category, message in messages %}
+      <p class="notice notice-{{ category }}" role="status">{{ message }}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<section class="panel" id="upload">
+  <div class="panel-head">
+    <span class="step">1</span>
+    <div>
+      <h2>Upload your document</h2>
+      <p class="muted">It's split into passages and indexed for search. Up to {{ max_mb }} MB.</p>
+    </div>
+  </div>
+
+  <form class="upload-form" action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+    <label class="dropzone">
+      <svg class="dropzone-icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5 M12 17v-6 M9.5 13.5 12 11l2.5 2.5"
+              fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="dropzone-title">Choose a PDF, TXT or DOCX file</span>
+      <span class="dropzone-ready">File selected. Ready to process.</span>
+      <input class="file-input" type="file" name="document" accept=".pdf,.txt,.docx" required>
+    </label>
+    <button class="btn btn-primary" type="submit">Upload &amp; process</button>
+  </form>
+
+  {% if documents %}
+  <div class="library">
+    <div class="library-head">
+      <h3>Your library</h3>
+      <form action="{{ url_for('clear') }}" method="post">
+        <button class="btn-link" type="submit">Remove all</button>
+      </form>
+    </div>
+    <ul class="doc-list">
+      {% for doc in documents %}
+      <li class="doc">
+        <span class="doc-badge">{{ doc.file_type }}</span>
+        <span class="doc-name" title="{{ doc.name }}">{{ doc.name }}</span>
+        <span class="doc-meta">
+          {% if doc.pages %}{{ doc.pages }} pages, {% endif %}{{ doc.chunks }} chunks, {{ doc.size_kb }} KB
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</section>
+
+<section class="panel" id="ask">
+  <div class="panel-head">
+    <span class="step">2</span>
+    <div>
+      <h2>Ask your document</h2>
+      <p class="muted">
+        {% if documents %}Searching {{ documents|length }} document{{ 's' if documents|length != 1 }}.
+        {% else %}Upload a document above to start asking.{% endif %}
+      </p>
+    </div>
+  </div>
+
+  {# The #answer fragment makes the browser scroll to the result after submitting. #}
+  <form class="ask-form" action="{{ url_for('ask') }}#answer" method="post">
+    <label class="visually-hidden" for="question">Your question</label>
+    <textarea id="question" name="question" rows="3" maxlength="1000"
+              placeholder="What does this document say about neural networks?"
+              {% if not documents %}disabled{% endif %}>{{ question }}</textarea>
+    <div class="ask-actions">
+      <span class="muted small">Answers use only your uploaded files.</span>
+      <button class="btn btn-primary" type="submit" {% if not documents %}disabled{% endif %}>Ask</button>
+    </div>
+  </form>
+
+  {% if ask_error %}
+    <p class="notice notice-error" id="answer" role="alert">{{ ask_error }}</p>
+  {% endif %}
+</section>
+
+{% if result %}
+  {% include "result.html" %}
+{% endif %}
+{% endblock %}
