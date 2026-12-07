@@ -4,8 +4,6 @@ Upload a PDF, TXT or DOCX file and ask questions about it. The assistant retriev
 
 > Built with Python, Flask, LangChain, FAISS and Hugging Face embeddings. The frontend is pure HTML + CSS + Jinja (no JavaScript).
 
-![screenshot](docs/screenshot.png)
-
 ## Why RAG?
 
 LLMs don't know what's in your private documents, and when they don't know something they tend to make it up. **Retrieval-Augmented Generation** fixes both problems: it searches your documents first, then gives the model only the relevant passages and tells it to answer from them. The result is answers that are specific, current, and traceable to a page.
